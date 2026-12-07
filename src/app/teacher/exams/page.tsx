@@ -1,6 +1,5 @@
-import AdminExamsPage from "@/app/admin/exams/page";
+import { ExamsWorkspace } from "@/components/ExamsWorkspace";
 
 export default function TeacherExamsPage() {
-  // Reuses the shared Exams & Marks workspace; server APIs enforce Teacher's assigned classes/subjects.
-  return <AdminExamsPage />;
+  return <ExamsWorkspace canDelete={false} />;
 }
