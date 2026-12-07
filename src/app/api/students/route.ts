@@ -127,7 +127,7 @@ export async function POST(req: NextRequest) {
           class: { select: { id: true, name: true, section: true } },
         },
       });
-    });
+    }, { timeout: 15000 });
 
     return apiSuccess({ student }, 201);
   } catch (err) {
