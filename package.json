@@ -19,7 +19,7 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "dependencies": {
     "@hookform/resolvers": "^7.0.12",
     "@prisma/client": "^6.19.3",

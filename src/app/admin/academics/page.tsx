@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Pencil, CheckCircle2 } from "lucide-react";
 import { Card, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Input";
@@ -15,7 +15,8 @@ interface ClassItem {
   academicYear: string;
   roomNumber: string | null;
   capacity: number;
-  classTeacher: { user: { name: string } } | null;
+  classTeacherId: string | null;
+  classTeacher: { id: string; user: { name: string } } | null;
   _count: { students: number; subjects: number };
 }
 
@@ -41,6 +42,12 @@ export default function AdminAcademicsPage() {
 
   const [classModal, setClassModal] = useState(false);
   const [subjectModal, setSubjectModal] = useState(false);
+  const [editingClass, setEditingClass] = useState<ClassItem | null>(null);
+  const [editingSubject, setEditingSubject] = useState<SubjectItem | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [pageError, setPageError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const [classForm, setClassForm] = useState({
@@ -62,71 +69,170 @@ export default function AdminAcademicsPage() {
   });
 
   const loadAll = useCallback(async () => {
-    const [cRes, sRes, tRes] = await Promise.all([
-      fetch("/api/classes"),
-      fetch("/api/subjects"),
-      fetch("/api/teachers"),
-    ]);
-    const [cJson, sJson, tJson] = await Promise.all([cRes.json(), sRes.json(), tRes.json()]);
-    if (cJson.success) setClasses(cJson.data.classes);
-    if (sJson.success) setSubjects(sJson.data.subjects);
-    if (tJson.success) setTeachers(tJson.data.teachers);
+    setPageError(null);
+    try {
+      const [cRes, sRes, tRes] = await Promise.all([
+        fetch("/api/classes"),
+        fetch("/api/subjects"),
+        fetch("/api/teachers"),
+      ]);
+      const [cJson, sJson, tJson] = await Promise.all([cRes.json(), sRes.json(), tRes.json()]);
+      if (cJson.success) setClasses(cJson.data.classes);
+      else setPageError(cJson.error || "Failed to load classes");
+      if (sJson.success) setSubjects(sJson.data.subjects);
+      if (tJson.success) setTeachers(tJson.data.teachers);
+    } catch {
+      setPageError("Unable to load classes and subjects.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
     void Promise.resolve().then(() => loadAll());
   }, [loadAll]);
 
-  const handleCreateClass = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const openCreateClass = () => {
+    setEditingClass(null);
     setError(null);
-    const res = await fetch("/api/classes", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...classForm,
-        classTeacherId: classForm.classTeacherId || null,
-      }),
+    setClassForm({
+      name: "",
+      section: "",
+      academicYear: "2026-2027",
+      roomNumber: "",
+      capacity: 40,
+      classTeacherId: "",
     });
-    const json = await res.json();
-    if (!res.ok) {
-      setError(json.error || "Failed to create class");
-      return;
-    }
-    setClassModal(false);
-    loadAll();
+    setClassModal(true);
   };
 
-  const handleCreateSubject = async (e: React.FormEvent) => {
+  const openEditClass = (c: ClassItem) => {
+    setEditingClass(c);
+    setError(null);
+    setClassForm({
+      name: c.name,
+      section: c.section,
+      academicYear: c.academicYear,
+      roomNumber: c.roomNumber || "",
+      capacity: c.capacity,
+      classTeacherId: c.classTeacherId || c.classTeacher?.id || "",
+    });
+    setClassModal(true);
+  };
+
+  const openCreateSubject = () => {
+    setEditingSubject(null);
+    setError(null);
+    setSubjectForm({
+      code: "",
+      name: "",
+      maxMarks: 100,
+      passMarks: 40,
+      classId: classes[0]?.id || "",
+      teacherId: "",
+    });
+    setSubjectModal(true);
+  };
+
+  const openEditSubject = (s: SubjectItem) => {
+    setEditingSubject(s);
+    setError(null);
+    setSubjectForm({
+      code: s.code,
+      name: s.name,
+      maxMarks: s.maxMarks,
+      passMarks: s.passMarks,
+      classId: s.class.id,
+      teacherId: s.teacher?.id || "",
+    });
+    setSubjectModal(true);
+  };
+
+  const handleSaveClass = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    const res = await fetch("/api/subjects", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...subjectForm,
-        teacherId: subjectForm.teacherId || null,
-      }),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-      setError(json.error || "Failed to create subject");
-      return;
+    setSuccessMsg(null);
+    setSaving(true);
+    try {
+      const res = await fetch(editingClass ? `/api/classes/${editingClass.id}` : "/api/classes", {
+        method: editingClass ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...classForm,
+          classTeacherId: classForm.classTeacherId || null,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error || `Failed to ${editingClass ? "update" : "create"} class`);
+        return;
+      }
+      setClassModal(false);
+      setSuccessMsg(editingClass ? "Class updated successfully." : "Class created successfully.");
+      await loadAll();
+    } finally {
+      setSaving(false);
     }
-    setSubjectModal(false);
-    loadAll();
+  };
+
+  const handleSaveSubject = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSuccessMsg(null);
+    setSaving(true);
+    try {
+      const res = await fetch(
+        editingSubject ? `/api/subjects/${editingSubject.id}` : "/api/subjects",
+        {
+          method: editingSubject ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...subjectForm,
+            teacherId: subjectForm.teacherId || null,
+          }),
+        }
+      );
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error || `Failed to ${editingSubject ? "update" : "create"} subject`);
+        return;
+      }
+      setSubjectModal(false);
+      setSuccessMsg(
+        editingSubject ? "Subject updated successfully." : "Subject created successfully."
+      );
+      await loadAll();
+    } finally {
+      setSaving(false);
+    }
   };
 
   const deleteClass = async (id: string) => {
     if (!confirm("Delete this class and its subjects?")) return;
-    await fetch(`/api/classes/${id}`, { method: "DELETE" });
-    loadAll();
+    setPageError(null);
+    setSuccessMsg(null);
+    const res = await fetch(`/api/classes/${id}`, { method: "DELETE" });
+    const json = await res.json();
+    if (!res.ok) {
+      setPageError(json.error || "Failed to delete class");
+      return;
+    }
+    setSuccessMsg("Class deleted successfully.");
+    await loadAll();
   };
 
   const deleteSubject = async (id: string) => {
     if (!confirm("Delete this subject?")) return;
-    await fetch(`/api/subjects/${id}`, { method: "DELETE" });
-    loadAll();
+    setPageError(null);
+    setSuccessMsg(null);
+    const res = await fetch(`/api/subjects/${id}`, { method: "DELETE" });
+    const json = await res.json();
+    if (!res.ok) {
+      setPageError(json.error || "Failed to delete subject");
+      return;
+    }
+    setSuccessMsg("Subject deleted successfully.");
+    await loadAll();
   };
 
   return (
@@ -140,17 +246,23 @@ export default function AdminAcademicsPage() {
         </p>
       </div>
 
+      {successMsg && (
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <span>{successMsg}</span>
+        </div>
+      )}
+      {pageError && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-300">
+          {pageError}
+        </div>
+      )}
+
       {/* Classes */}
       <Card>
         <CardHeader>
           <CardTitle>Classes &amp; Sections ({classes.length})</CardTitle>
-          <Button
-            size="sm"
-            onClick={() => {
-              setError(null);
-              setClassModal(true);
-            }}
-          >
+          <Button size="sm" onClick={openCreateClass}>
             <Plus className="h-4 w-4" />
             Add Class
           </Button>
@@ -182,16 +294,34 @@ export default function AdminAcademicsPage() {
                     </Badge>
                   </td>
                   <td className="py-3 text-right">
-                    <button
-                      type="button"
-                      onClick={() => deleteClass(c.id)}
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => openEditClass(c)}
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#1E3A8A] cursor-pointer"
+                        title="Edit Class"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteClass(c.id)}
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                        title="Delete Class"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
+              {loading && (
+                <tr>
+                  <td colSpan={6} className="py-6 text-center text-slate-500">
+                    Loading classes...
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -201,14 +331,7 @@ export default function AdminAcademicsPage() {
       <Card>
         <CardHeader>
           <CardTitle>Subjects ({subjects.length})</CardTitle>
-          <Button
-            size="sm"
-            onClick={() => {
-              setError(null);
-              setSubjectForm((f) => ({ ...f, classId: classes[0]?.id || "" }));
-              setSubjectModal(true);
-            }}
-          >
+          <Button size="sm" onClick={openCreateSubject}>
             <Plus className="h-4 w-4" />
             Add Subject
           </Button>
@@ -240,24 +363,46 @@ export default function AdminAcademicsPage() {
                     {s.maxMarks} / {s.passMarks}
                   </td>
                   <td className="py-3 text-right">
-                    <button
-                      type="button"
-                      onClick={() => deleteSubject(s.id)}
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => openEditSubject(s)}
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#1E3A8A] cursor-pointer"
+                        title="Edit Subject"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteSubject(s.id)}
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                        title="Delete Subject"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
+              {loading && (
+                <tr>
+                  <td colSpan={6} className="py-6 text-center text-slate-500">
+                    Loading subjects...
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
       </Card>
 
-      <Modal open={classModal} onClose={() => setClassModal(false)} title="Create Class & Section">
+      <Modal
+        open={classModal}
+        onClose={() => setClassModal(false)}
+        title={editingClass ? "Edit Class & Section" : "Create Class & Section"}
+      >
         {error && <div className="mb-3 rounded-xl bg-rose-50 p-3 text-xs text-rose-700">{error}</div>}
-        <form onSubmit={handleCreateClass} className="space-y-4">
+        <form onSubmit={handleSaveClass} className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Input
               label="Class Name (e.g. Grade 12)"
@@ -305,14 +450,20 @@ export default function AdminAcademicsPage() {
             <Button type="button" variant="outline" onClick={() => setClassModal(false)}>
               Cancel
             </Button>
-            <Button type="submit">Create Class</Button>
+            <Button type="submit" loading={saving}>
+              {editingClass ? "Save Changes" : "Create Class"}
+            </Button>
           </div>
         </form>
       </Modal>
 
-      <Modal open={subjectModal} onClose={() => setSubjectModal(false)} title="Create Subject">
+      <Modal
+        open={subjectModal}
+        onClose={() => setSubjectModal(false)}
+        title={editingSubject ? "Edit Subject" : "Create Subject"}
+      >
         {error && <div className="mb-3 rounded-xl bg-rose-50 p-3 text-xs text-rose-700">{error}</div>}
-        <form onSubmit={handleCreateSubject} className="space-y-4">
+        <form onSubmit={handleSaveSubject} className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Input
               label="Subject Code (e.g. CHEM101)"
@@ -368,7 +519,9 @@ export default function AdminAcademicsPage() {
             <Button type="button" variant="outline" onClick={() => setSubjectModal(false)}>
               Cancel
             </Button>
-            <Button type="submit">Create Subject</Button>
+            <Button type="submit" loading={saving}>
+              {editingSubject ? "Save Changes" : "Create Subject"}
+            </Button>
           </div>
         </form>
       </Modal>
