@@ -6,7 +6,7 @@ const SESSION_COOKIE_NAME = "edumanage_session";
 function getJwtSecret(): Uint8Array {
   const secret = process.env.AUTH_SECRET;
   if (!secret) {
-    return new TextEncoder().encode("edumanage-local-dev-secret-change-in-production");
+    throw new Error("AUTH_SECRET environment variable is required.");
   }
   return new TextEncoder().encode(secret);
 }
