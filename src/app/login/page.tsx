@@ -112,6 +112,16 @@ export default function LoginPage() {
             </Button>
           </form>
 
+          <p className="mt-5 text-center text-sm text-slate-600 dark:text-slate-400">
+            New student?{" "}
+            <Link
+              href="/signup"
+              className="font-semibold text-[#1E3A8A] hover:underline dark:text-sky-400"
+            >
+              Create an account
+            </Link>
+          </p>
+
           <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
             <div className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-800 dark:text-slate-200">
               <ShieldCheck className="h-4 w-4 text-sky-600" />

@@ -5,6 +5,18 @@ export const loginSchema = z.object({
   password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
+export const registerSchema = z
+  .object({
+    name: z.string().trim().min(2, "Full name must be at least 2 characters").max(100),
+    email: z.string().trim().email("Please enter a valid email address"),
+    password: z.string().min(6, "Password must be at least 6 characters").max(128),
+    confirmPassword: z.string().min(6, "Please confirm your password"),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
+
 export const studentCreateSchema = z.object({
   name: z.string().min(2, "Full name is required"),
   email: z.string().email("Valid email is required"),

@@ -28,7 +28,7 @@ export async function middleware(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
 
   if (!isProtected) {
-    if (pathname === "/login" && token) {
+    if ((pathname === "/login" || pathname === "/signup") && token) {
       try {
         const { payload } = await jwtVerify(token, getJwtSecret());
         const role = String(payload.role || "");
@@ -73,5 +73,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/teacher/:path*", "/student/:path*", "/login"],
+  matcher: ["/admin/:path*", "/teacher/:path*", "/student/:path*", "/login", "/signup"],
 };

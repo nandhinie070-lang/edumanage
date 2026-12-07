@@ -59,6 +59,12 @@ export function PublicNavbar() {
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
           <Link
+            href="/signup"
+            className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            Sign Up
+          </Link>
+          <Link
             href="/login"
             className="inline-flex h-9 items-center gap-2 rounded-xl bg-[#1E3A8A] px-4 text-sm font-medium text-white shadow-sm transition hover:bg-[#0F294A] dark:bg-sky-600 dark:hover:bg-sky-500"
           >
@@ -110,6 +116,13 @@ export function PublicNavbar() {
                 </Link>
               );
             })}
+            <Link
+              href="/signup"
+              onClick={() => setMobileOpen(false)}
+              className="mt-2 inline-flex h-10 items-center justify-center rounded-xl border border-slate-200 px-4 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
+            >
+              Sign Up
+            </Link>
             <Link
               href="/login"
               onClick={() => setMobileOpen(false)}
