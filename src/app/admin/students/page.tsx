@@ -267,12 +267,12 @@ export default function AdminStudentsPage() {
                         {st.status}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3.5 text-right">
+                    <td className="px-4 py-3.5 whitespace-nowrap text-right">
                       <div className="inline-flex items-center gap-1">
                         <button
                           type="button"
                           onClick={() => setViewing(st)}
-                          className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-sky-600 cursor-pointer"
+                          className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-sky-600 cursor-pointer"
                           title="View Profile"
                         >
                           <Eye className="h-4 w-4" />
@@ -280,7 +280,7 @@ export default function AdminStudentsPage() {
                         <button
                           type="button"
                           onClick={() => openEdit(st)}
-                          className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-[#1E3A8A] cursor-pointer"
+                          className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-[#1E3A8A] cursor-pointer"
                           title="Edit"
                         >
                           <Pencil className="h-4 w-4" />
@@ -288,7 +288,7 @@ export default function AdminStudentsPage() {
                         <button
                           type="button"
                           onClick={() => setDeleting(st)}
-                          className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                          className="rounded-lg p-2 text-slate-500 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
                           title="Delete"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -400,10 +400,10 @@ export default function AdminStudentsPage() {
       >
         {viewing && (
           <div className="space-y-3 text-sm">
-            <div className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-4 dark:bg-slate-950">
+            <div className="grid grid-cols-1 gap-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-2 dark:bg-slate-950">
               <div>
                 <p className="text-xs text-slate-500">Email</p>
-                <p className="font-medium">{viewing.user.email}</p>
+                <p className="font-medium break-all">{viewing.user.email}</p>
               </div>
               <div>
                 <p className="text-xs text-slate-500">Roll Number</p>

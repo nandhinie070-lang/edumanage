@@ -227,19 +227,19 @@ export default function AdminTeachersPage() {
                         {t.status}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3.5 text-right">
+                    <td className="px-4 py-3.5 whitespace-nowrap text-right">
                       <div className="inline-flex items-center gap-1">
                         <button
                           type="button"
                           onClick={() => openEdit(t)}
-                          className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-[#1E3A8A] cursor-pointer"
+                          className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-[#1E3A8A] cursor-pointer"
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
                         <button
                           type="button"
                           onClick={() => setDeleting(t)}
-                          className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                          className="rounded-lg p-2 text-slate-500 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>

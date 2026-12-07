@@ -36,7 +36,7 @@ export default function StudentAttendancePage() {
         <p className="text-sm text-slate-500">Attendance percentage and subject-wise history.</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         <Card>
           <p className="text-xs text-slate-500">Overall %</p>
           <p className="mt-1 text-2xl font-bold text-[#1E3A8A] dark:text-sky-400">{pct}%</p>

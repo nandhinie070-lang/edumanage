@@ -293,12 +293,12 @@ export default function AdminAcademicsPage() {
                       {c._count.students} students • {c._count.subjects} subjects
                     </Badge>
                   </td>
-                  <td className="py-3 text-right">
+                  <td className="py-3 whitespace-nowrap text-right">
                     <div className="inline-flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => openEditClass(c)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#1E3A8A] cursor-pointer"
+                        className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-[#1E3A8A] cursor-pointer"
                         title="Edit Class"
                       >
                         <Pencil className="h-4 w-4" />
@@ -306,7 +306,7 @@ export default function AdminAcademicsPage() {
                       <button
                         type="button"
                         onClick={() => deleteClass(c.id)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                        className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
                         title="Delete Class"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -362,12 +362,12 @@ export default function AdminAcademicsPage() {
                   <td className="py-3 pr-4">
                     {s.maxMarks} / {s.passMarks}
                   </td>
-                  <td className="py-3 text-right">
+                  <td className="py-3 whitespace-nowrap text-right">
                     <div className="inline-flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => openEditSubject(s)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#1E3A8A] cursor-pointer"
+                        className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-[#1E3A8A] cursor-pointer"
                         title="Edit Subject"
                       >
                         <Pencil className="h-4 w-4" />
@@ -375,7 +375,7 @@ export default function AdminAcademicsPage() {
                       <button
                         type="button"
                         onClick={() => deleteSubject(s.id)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                        className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
                         title="Delete Subject"
                       >
                         <Trash2 className="h-4 w-4" />

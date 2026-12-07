@@ -182,14 +182,14 @@ export default function AdminFeesPage() {
                       {f.isSampleData ? " • Sample Data" : ""}
                     </p>
                   </td>
-                  <td className="px-4 py-3.5">{formatCurrency(f.totalAmount)}</td>
-                  <td className="px-4 py-3.5 text-emerald-600 font-medium">
+                  <td className="px-4 py-3.5 whitespace-nowrap">{formatCurrency(f.totalAmount)}</td>
+                  <td className="px-4 py-3.5 whitespace-nowrap text-emerald-600 font-medium">
                     {formatCurrency(f.paidAmount)}
                   </td>
-                  <td className="px-4 py-3.5 text-rose-600 font-semibold">
+                  <td className="px-4 py-3.5 whitespace-nowrap text-rose-600 font-semibold">
                     {formatCurrency(f.pendingAmount)}
                   </td>
-                  <td className="px-4 py-3.5 text-xs">{formatDate(f.dueDate)}</td>
+                  <td className="px-4 py-3.5 whitespace-nowrap text-xs">{formatDate(f.dueDate)}</td>
                   <td className="px-4 py-3.5">
                     <Badge
                       variant={
@@ -203,7 +203,7 @@ export default function AdminFeesPage() {
                       {f.status}
                     </Badge>
                   </td>
-                  <td className="px-4 py-3.5 text-right">
+                  <td className="px-4 py-3.5 whitespace-nowrap text-right">
                     {f.pendingAmount > 0 && (
                       <Button
                         size="sm"
@@ -265,7 +265,7 @@ export default function AdminFeesPage() {
             value={feeForm.title}
             onChange={(e) => setFeeForm({ ...feeForm, title: e.target.value })}
           />
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Input
               label="Total Amount ($)"
               type="number"

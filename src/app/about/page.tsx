@@ -50,7 +50,7 @@ export default function AboutPage() {
                 </ul>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {[
                   { icon: Building2, title: "Multi-Class", desc: "Manage sections, rooms & capacity" },
                   { icon: Users, title: "Role-Based", desc: "Admin, Teacher & Student isolation" },

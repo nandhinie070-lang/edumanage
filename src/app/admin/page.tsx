@@ -198,8 +198,7 @@ export default function AdminOverviewPage() {
                   nameKey="status"
                   cx="50%"
                   cy="50%"
-                  outerRadius={90}
-                  label
+                  outerRadius={70}
                 >
                   {charts.feeBreakdown.map((_, idx) => (
                     <Cell key={idx} fill={FEE_COLORS[idx % FEE_COLORS.length]} />

@@ -64,7 +64,7 @@ export default function LoginPage() {
           </Link>
         </div>
 
-        <div className="rounded-3xl border border-white/15 bg-white p-8 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-3xl border border-white/15 bg-white p-5 shadow-2xl sm:p-8 dark:border-slate-800 dark:bg-slate-900">
           <div className="mb-6 text-center">
             <div className="mb-4 flex justify-center">
               <Logo />

@@ -225,10 +225,10 @@ export default function AdminExamsPage() {
                   <td className="py-3 pr-4">
                     {ex.class.name} - {ex.class.section}
                   </td>
-                  <td className="py-3 pr-4 text-xs">
+                  <td className="py-3 pr-4 whitespace-nowrap text-xs">
                     {formatDate(ex.startDate)} – {formatDate(ex.endDate)}
                   </td>
-                  <td className="py-3 pr-4">
+                  <td className="py-3 pr-4 whitespace-nowrap">
                     <button
                       type="button"
                       onClick={() => togglePublish(ex)}
@@ -239,7 +239,7 @@ export default function AdminExamsPage() {
                       </Badge>
                     </button>
                   </td>
-                  <td className="py-3 text-right">
+                  <td className="py-3 whitespace-nowrap text-right">
                     <div className="inline-flex items-center gap-2">
                       <Button size="sm" variant="secondary" onClick={() => openMarksEntry(ex)}>
                         Enter Marks
@@ -247,7 +247,7 @@ export default function AdminExamsPage() {
                       <button
                         type="button"
                         onClick={() => deleteExam(ex.id)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                        className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>

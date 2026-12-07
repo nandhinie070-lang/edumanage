@@ -126,7 +126,7 @@ export default function HomePage() {
                     Role: ADMIN • TEAL RBAC Protected
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
                   {[
                     { label: "Enrolled Students", val: "1,248", sub: "+4.2% this term" },
                     { label: "Active Faculty", val: "64", sub: "Across 18 classes" },
