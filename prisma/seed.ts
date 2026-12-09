@@ -1,5 +1,6 @@
 import { PrismaClient, Role, AttendanceStatus, ExamType, FeeStatus, PaymentMethod, Gender } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { randomBytes } from "crypto";
 
 const prisma = new PrismaClient();
 
@@ -11,7 +12,6 @@ async function main() {
   const adminName = process.env.SEED_ADMIN_NAME || "Dr. Eleanor Vance";
 
   const adminHash = await bcrypt.hash(adminPassword, 12);
-  const teacherHash = await bcrypt.hash("Teacher@123", 12);
   const studentHash = await bcrypt.hash("Student@123", 12);
 
   // 1. Admin User
@@ -77,6 +77,10 @@ async function main() {
 
   const teachers = [];
   for (const t of teacherDefs) {
+    const teacherPassword =
+      process.env.SEED_TEACHER_PASSWORD || randomBytes(16).toString("hex");
+    const teacherHash = await bcrypt.hash(teacherPassword, 12);
+
     const user = await prisma.user.upsert({
       where: { email: t.email },
       update: { name: t.name, role: Role.TEACHER },

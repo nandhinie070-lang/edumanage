@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Plus, Search, Pencil, Trash2 } from "lucide-react";
+import { Plus, Search, Pencil, Trash2, KeyRound, CheckCircle2 } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Input";
@@ -29,6 +29,10 @@ export default function AdminTeachersPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<TeacherItem | null>(null);
   const [deleting, setDeleting] = useState<TeacherItem | null>(null);
+  const [resetting, setResetting] = useState<TeacherItem | null>(null);
+  const [resetForm, setResetForm] = useState({ newPassword: "", confirmPassword: "" });
+  const [resetError, setResetError] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -97,11 +101,9 @@ export default function AdminTeachersPage() {
     e.preventDefault();
     setSubmitting(true);
     setError(null);
+    setSuccessMsg(null);
     try {
-      const payload = {
-        ...form,
-        ...(editing ? {} : { password: form.password || "Teacher@123" }),
-      };
+      const payload = { ...form };
       if (editing && !form.password) delete (payload as Record<string, unknown>).password;
 
       const res = await fetch(editing ? `/api/teachers/${editing.id}` : "/api/teachers", {
@@ -115,7 +117,41 @@ export default function AdminTeachersPage() {
         return;
       }
       setModalOpen(false);
+      setSuccessMsg(editing ? "Teacher updated successfully." : "Teacher created successfully.");
       loadData();
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resetting) return;
+    setResetError(null);
+    setSuccessMsg(null);
+    if (resetForm.newPassword.length < 8) {
+      setResetError("New password must be at least 8 characters.");
+      return;
+    }
+    if (resetForm.newPassword !== resetForm.confirmPassword) {
+      setResetError("Passwords do not match.");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await fetch(`/api/teachers/${resetting.id}/reset-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(resetForm),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setResetError(json.error || "Failed to reset teacher password.");
+        return;
+      }
+      setResetting(null);
+      setResetForm({ newPassword: "", confirmPassword: "" });
+      setSuccessMsg(`Password reset successfully for ${resetting.user.name}.`);
     } finally {
       setSubmitting(false);
     }
@@ -149,6 +185,13 @@ export default function AdminTeachersPage() {
           Add Teacher
         </Button>
       </div>
+
+      {successMsg && (
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <span>{successMsg}</span>
+        </div>
+      )}
 
       <Card>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -233,13 +276,27 @@ export default function AdminTeachersPage() {
                           type="button"
                           onClick={() => openEdit(t)}
                           className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-[#1E3A8A] cursor-pointer"
+                          title="Edit Teacher"
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
                         <button
                           type="button"
+                          onClick={() => {
+                            setResetError(null);
+                            setResetForm({ newPassword: "", confirmPassword: "" });
+                            setResetting(t);
+                          }}
+                          className="rounded-lg p-2 text-slate-500 hover:bg-sky-50 hover:text-sky-700 cursor-pointer"
+                          title="Reset Password"
+                        >
+                          <KeyRound className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => setDeleting(t)}
                           className="rounded-lg p-2 text-slate-500 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                          title="Delete Teacher"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -306,8 +363,10 @@ export default function AdminTeachersPage() {
             />
             {!editing && (
               <Input
-                label="Initial Password (default: Teacher@123)"
+                label="Initial Password (min 8 characters)"
                 type="password"
+                required
+                minLength={8}
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
               />
@@ -319,6 +378,43 @@ export default function AdminTeachersPage() {
             </Button>
             <Button type="submit" loading={submitting}>
               {editing ? "Save Changes" : "Create Teacher"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal
+        open={Boolean(resetting)}
+        onClose={() => setResetting(null)}
+        title={`Reset Password: ${resetting?.user.name || ""}`}
+        description="Set a new password for this teacher account without affecting their profile or assignments."
+      >
+        {resetError && (
+          <div className="mb-4 rounded-xl bg-rose-50 p-3 text-xs text-rose-700">{resetError}</div>
+        )}
+        <form onSubmit={handleResetPassword} className="space-y-4">
+          <Input
+            label="New Password (min 8 characters)"
+            type="password"
+            required
+            minLength={8}
+            value={resetForm.newPassword}
+            onChange={(e) => setResetForm({ ...resetForm, newPassword: e.target.value })}
+          />
+          <Input
+            label="Confirm New Password"
+            type="password"
+            required
+            minLength={8}
+            value={resetForm.confirmPassword}
+            onChange={(e) => setResetForm({ ...resetForm, confirmPassword: e.target.value })}
+          />
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="outline" onClick={() => setResetting(null)}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={submitting}>
+              Reset Password
             </Button>
           </div>
         </form>

@@ -38,7 +38,7 @@ export const studentUpdateSchema = studentCreateSchema.partial();
 export const teacherCreateSchema = z.object({
   name: z.string().min(2, "Full name is required"),
   email: z.string().email("Valid email is required"),
-  password: z.string().min(6, "Password must be at least 6 characters").optional(),
+  password: z.string().min(8, "Initial password must be at least 8 characters").max(128),
   employeeId: z.string().min(1, "Employee ID is required"),
   qualification: z.string().optional().nullable(),
   specialization: z.string().optional().nullable(),
@@ -50,6 +50,16 @@ export const teacherCreateSchema = z.object({
 });
 
 export const teacherUpdateSchema = teacherCreateSchema.partial();
+
+export const teacherPasswordResetSchema = z
+  .object({
+    newPassword: z.string().min(8, "New password must be at least 8 characters").max(128),
+    confirmPassword: z.string().min(8, "Please confirm the new password"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
 
 export const classSchema = z.object({
   name: z.string().min(1, "Class name is required"),

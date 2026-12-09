@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
       return apiError("Employee ID already exists", 409);
     }
 
-    const passwordHash = await hashPassword(data.password || "Teacher@123");
+    const passwordHash = await hashPassword(data.password);
 
     const teacher = await prisma.$transaction(async (tx) => {
       const createdUser = await tx.user.create({
@@ -127,7 +127,7 @@ export async function POST(req: NextRequest) {
           homeroomClasses: true,
         },
       });
-    });
+    }, { timeout: 15000 });
 
     return apiSuccess({ teacher }, 201);
   } catch (err) {
